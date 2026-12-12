@@ -1,0 +1,25 @@
+# ---- Sensitive: never commit ----
+# Raw (unsanitized) logs and alerts. Keep them outside the repo, in ~/.soc-agents/raw/
+raw/
+*.raw.json
+*.raw.jsonl
+*.raw.log
+# Sanitizer mapping (reverses placeholders to real values) and the real asset inventory
+mapping*.json
+*.mapping.json
+assets.local.json
+*.local.json
+.soc-agents/
+# Secrets
+.env
+*.env
+*.key
+*.pem
+
+# ---- OS / editor ----
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.claude/settings.local.json
