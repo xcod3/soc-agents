@@ -132,7 +132,9 @@ def report_fields(text: str) -> Dict[str, Any]:
     m = re.search(r"\|\s*\**Disposition\**\s*\|\s*`?\**([A-Z_]+)", head)
     if m:
         disp = m.group(1)
-    mitre = sorted(set(re.findall(r"\bT\d{4}(?:\.\d{3})?\b", head)))
+    # Techniques the agent explicitly rejects ("rule tag T1531 not used") don't count
+    mapped = re.sub(r"(?i)rule tags? (?:T\d{4}(?:\.\d{3})?[^.;|]*?)not used[^|\n]*", "", head)
+    mitre = sorted(set(re.findall(r"\bT\d{4}(?:\.\d{3})?\b", mapped)))
     return {"disposition": disp, "mitre": mitre}
 
 
