@@ -1,0 +1,7 @@
+# Paths whose files hold FAKE test values only. The pre-commit leak check skips its
+# generic patterns (private IPs, MACs, e-mails) here, but still blocks any real
+# value from your ~/.soc-agents assets and mapping.
+tools/sanitizer/tests/fixtures/*
+tools/sanitizer/tests/test_sanitize.py
+tools/sanitizer/assets.example.json
+tools/sanitizer/sanitize.py

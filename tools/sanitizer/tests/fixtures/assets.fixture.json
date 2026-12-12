@@ -1,0 +1,20 @@
+{
+  "_comment": "FAKE values for tests only. Not a real environment.",
+  "zones": [
+    {"name": "TRUSTED", "cidr": "172.31.2.0/24"},
+    {"name": "IOT", "cidr": "172.31.3.0/24"},
+    {"name": "LAB", "cidr": "172.31.4.0/24"}
+  ],
+  "hosts": [
+    {"alias": "DC01", "ips": ["172.31.4.10"], "names": ["WIN-FAKEDC0001", "DC01"]},
+    {"alias": "WS01", "ips": [], "names": ["FAKE-WS-ONE"]},
+    {"alias": "SOC-SRV", "ips": ["172.31.4.181"], "names": ["fakesocbox"]},
+    {"alias": "GW", "ips": ["172.31.4.1", "172.31.2.1"], "names": []}
+  ],
+  "domains": [
+    {"real": "fakelab.internal", "alias": "corp.example", "netbios": "FAKELAB", "netbios_alias": "CORP"}
+  ],
+  "internal_suffixes": [],
+  "never_reveal": ["198.51.100.77", "Zebulon Quartermaine"],
+  "keep": []
+}

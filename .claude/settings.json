@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/.soc-agents/**)",
+      "Edit(~/.soc-agents/**)",
+      "Bash(cat ~/.soc-agents:*)",
+      "Bash(python3 tools/sanitizer/sanitize.py restore:*)",
+      "Bash(./tools/sanitizer/sanitize.py restore:*)"
+    ]
+  }
+}

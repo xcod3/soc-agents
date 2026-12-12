@@ -1,0 +1,43 @@
+{
+  "_comment": "Example only. Copy to ~/.soc-agents/assets.json (or run `sanitize.py init`) and put your real values there.",
+  "zones": [
+    {
+      "name": "TRUSTED",
+      "cidr": "10.10.2.0/24"
+    },
+    {
+      "name": "IOT",
+      "cidr": "10.10.3.0/24"
+    },
+    {
+      "name": "LAB",
+      "cidr": "10.10.4.0/24"
+    }
+  ],
+  "hosts": [
+    {
+      "alias": "DC01",
+      "ips": [
+        "10.10.4.10"
+      ],
+      "names": [
+        "WIN-REALNAME",
+        "DC01"
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "real": "corp.internal",
+      "alias": "corp.example",
+      "netbios": "CORPREAL",
+      "netbios_alias": "CORP"
+    }
+  ],
+  "internal_suffixes": [],
+  "never_reveal": [
+    "your public IP",
+    "your real name"
+  ],
+  "keep": []
+}
