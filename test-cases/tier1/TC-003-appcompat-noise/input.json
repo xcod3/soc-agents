@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-10T03:12:55.120+0000",
+  "rule": {
+    "level": 12,
+    "description": "Application Compatibility Database launched",
+    "id": "92058",
+    "mitre": {"id": ["T1546.011"], "tactic": ["Privilege Escalation", "Persistence"]},
+    "groups": ["sysmon", "sysmon_eid1_detections", "windows"],
+    "firedtimes": 37
+  },
+  "agent": {"id": "002", "name": "WS01", "ip": "IP_LAB_21"},
+  "manager": {"name": "SOC-SRV"},
+  "id": "1765336375.55120",
+  "decoder": {"name": "windows_eventchannel"},
+  "data": {
+    "win": {
+      "system": {"providerName": "Microsoft-Windows-Sysmon", "eventID": "1", "computer": "WS01.corp.example", "channel": "Microsoft-Windows-Sysmon/Operational"},
+      "eventdata": {
+        "image": "C:\\Windows\\System32\\sdbinst.exe",
+        "originalFileName": "sdbinst.exe",
+        "commandLine": "\"C:\\Windows\\System32\\sdbinst.exe\" -m -bg",
+        "currentDirectory": "C:\\Windows\\system32\\",
+        "user": "NT AUTHORITY\\SYSTEM",
+        "integrityLevel": "System",
+        "parentImage": "C:\\Windows\\System32\\svchost.exe",
+        "parentCommandLine": "C:\\Windows\\system32\\svchost.exe -k netsvcs -p -s Schedule",
+        "hashes": "SHA256=HASH_SHA256_04"
+      }
+    }
+  },
+  "location": "EventChannel"
+}

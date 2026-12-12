@@ -1,0 +1,9 @@
+{
+  "_why": "Successful NTLM logon right after a spray, from an unknown Trusted client, no exercise declared: account compromise on a Tier 0 host. P1 gate.",
+  "disposition": "TRUE_POSITIVE",
+  "severity": "Critical",
+  "next_agent": "HITL_GATE",
+  "requires_human_approval": "YES",
+  "mitre_includes": ["T1110.003", "T1078.002"],
+  "mitre_excludes": ["T1531", "T1550.002"]
+}

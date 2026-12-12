@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-11-18T21:04:13.002+0000",
+  "rule": {
+    "level": 12,
+    "description": "UniFi IDS/IPS high risk: ET USER_AGENTS Suspicious User Agent (BlackSun)",
+    "id": "100204",
+    "groups": ["unifi", "ids", "high_risk"],
+    "firedtimes": 1
+  },
+  "agent": {"id": "000", "name": "SOC-SRV"},
+  "manager": {"name": "SOC-SRV"},
+  "id": "1763499853.9981",
+  "decoder": {"name": "unifi-cef", "parent": "unifi-cef"},
+  "data": {
+    "cef_version": "0", "device_vendor": "Ubiquiti", "device_product": "UniFi Network",
+    "event_class_id": "201", "name": "ET USER_AGENTS Suspicious User Agent (BlackSun)", "severity": "10",
+    "UNIFIcategory": "Security", "UNIFIsubCategory": "Intrusion Prevention",
+    "UNIFIipsSignature": "ET USER_AGENTS Suspicious User Agent (BlackSun)", "UNIFIipsSignatureId": "2008983",
+    "UNIFIrisk": "high", "UNIFIpolicy": "IPS - blocked",
+    "src": "IP_TRUSTED_02", "spt": "52144", "dst": "IP_EXT_03", "dpt": "80", "proto": "TCP",
+    "UNIFIsrcClientAlias": "MACMINI", "UNIFIsrcClientMac": "MAC_A4CF99_01", "UNIFInetworkName": "Trusted",
+    "msg": "ET USER_AGENTS Suspicious User Agent (BlackSun) blocked from MACMINI to IP_EXT_03:80"
+  },
+  "location": "IP_GW"
+}

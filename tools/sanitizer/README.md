@@ -85,3 +85,9 @@ python3 -m unittest discover -s tools/sanitizer/tests -v
 
 All fixture values are fake (`172.31.x.x`, `FAKE-*` hosts). The tests use a
 temporary home, so they never touch your real mapping.
+
+## Limits
+
+- **Encoded content isn't inspected.** A Base64 PowerShell command (`-enc …`), a compressed blob or a hex dump can hide an internal IP or username. Look at those fields before sharing; decoding them locally first is a planned improvement.
+- **Field names it doesn't know.** Names are learned from known Wazuh/Windows/UniFi/CEF fields and from patterns (profile paths, UNC paths, `DOMAIN\user`). A username in an unusual field may only be caught if it also appears in a known one.
+- **Very short names** (1–2 characters) are only replaced in their own field, not in free text.

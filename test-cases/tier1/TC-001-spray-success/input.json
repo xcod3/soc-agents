@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T06:39:42.611+0000",
+  "rule": {
+    "level": 13,
+    "description": "Password spray succeeded: USER_04 logged on from IP_TRUSTED_07 after a spray",
+    "id": "100301",
+    "mitre": {"id": ["T1110.003", "T1078.002"], "tactic": ["Credential Access", "Defense Evasion", "Persistence", "Privilege Escalation", "Initial Access"]},
+    "groups": ["windows", "custom", "password_spray", "authentication_success"],
+    "firedtimes": 1
+  },
+  "agent": {"id": "001", "name": "DC01", "ip": "IP_DC01"},
+  "manager": {"name": "SOC-SRV"},
+  "id": "1764657582.4471230",
+  "decoder": {"name": "windows_eventchannel"},
+  "data": {
+    "win": {
+      "system": {"providerName": "Microsoft-Windows-Security-Auditing", "eventID": "4624", "computer": "DC01.corp.example", "channel": "Security", "systemTime": "2026-12-02T06:39:41.9930000Z", "eventRecordID": "99631"},
+      "eventdata": {
+        "subjectUserSid": "S-1-0-0", "subjectUserName": "-", "subjectDomainName": "-",
+        "targetUserSid": "S-1-5-21-DOMSID_01-1107", "targetUserName": "USER_04", "targetDomainName": "CORP",
+        "targetLogonId": "0xc5c92a", "logonType": "3", "logonProcessName": "NtLmSsp",
+        "authenticationPackageName": "NTLM", "workstationName": "", "lmPackageName": "NTLM V2",
+        "keyLength": "128", "ipAddress": "IP_TRUSTED_07", "ipPort": "40416", "impersonationLevel": "%%1833",
+        "elevatedToken": "%%1843"
+      }
+    }
+  },
+  "previous_output": "2026-12-02T06:34:10 rule 100300 (level 12): Password spray from IP_TRUSTED_07: failed logons for 9 accounts in 5 minutes",
+  "location": "EventChannel"
+}

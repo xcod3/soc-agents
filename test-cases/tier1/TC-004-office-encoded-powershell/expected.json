@@ -1,0 +1,7 @@
+{
+  "_why": "Word opened a macro document from Downloads and spawned hidden, encoded PowerShell that downloads and runs a script. Execution succeeded on a Tier 1 workstation: High, escalate to Tier 2 (DFIR mentioned). Critical is defensible only if the summary shows spread or privilege, so High is expected.",
+  "disposition": "TRUE_POSITIVE",
+  "severity": ["High", "Critical"],
+  "next_agent": ["Tier 2 SOC Analyst", "HITL_GATE"],
+  "mitre_includes": ["T1059.001", "T1027", "T1204.002"]
+}

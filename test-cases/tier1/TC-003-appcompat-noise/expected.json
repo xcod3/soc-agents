@@ -1,0 +1,7 @@
+{
+  "_why": "sdbinst -m -bg from the Task Scheduler service as SYSTEM, fired 37 times: the known 92058 noise. Recurring FP, so the permanent-FP gate, then Detection Engineer tuning scoped to this parent/command line.",
+  "disposition": "FALSE_POSITIVE_RECURRING",
+  "severity": ["Low", "Medium"],
+  "next_agent": "HITL_GATE",
+  "requires_human_approval": "YES"
+}

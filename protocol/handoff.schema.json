@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "soc-agents/handoff.schema.json",
+  "title": "HANDOFF_STATE",
+  "description": "Machine-readable form of the [HANDOFF_STATE] block every agent ends with. See handoff-schema.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["Incident_ID", "Current_Owner", "Parent_Agent", "Next_Agent", "Hop_Count", "Severity",
+               "Confidence", "Requires_Human_Approval", "HITL_Status", "Approval_Reason",
+               "Evidence_Refs", "Actionable_Summary"],
+  "$defs": {
+    "agent": {"enum": ["Tier 1 SOC Analyst", "Tier 2 SOC Analyst", "Tier 3 SOC Analyst", "CTI Analyst",
+                        "Detection Engineer", "DFIR Analyst", "SOC Manager"]}
+  },
+  "properties": {
+    "Incident_ID": {"type": "string", "pattern": "^(IRIS-\\d+|IRIS-ALERT-\\d+|TEST-[A-Za-z0-9-]+|PENDING)$"},
+    "Current_Owner": {"$ref": "#/$defs/agent"},
+    "Parent_Agent": {"anyOf": [{"$ref": "#/$defs/agent"}, {"enum": ["HUMAN", "NONE"]}]},
+    "Next_Agent": {"anyOf": [{"$ref": "#/$defs/agent"}, {"enum": ["HITL_GATE", "COMPLETE"]}]},
+    "Hop_Count": {"type": "integer", "minimum": 1, "maximum": 12},
+    "Severity": {"enum": ["Low", "Medium", "High", "Critical"]},
+    "Confidence": {"enum": ["Low", "Medium", "High"]},
+    "Requires_Human_Approval": {"enum": ["YES", "NO"]},
+    "HITL_Status": {"enum": ["NOT_REQUIRED", "PENDING", "APPROVED", "DENIED"]},
+    "Approval_Reason": {"type": "string", "minLength": 1},
+    "Evidence_Refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "Actionable_Summary": {"type": "array", "minItems": 2, "maxItems": 5, "items": {"type": "string", "minLength": 1}}
+  },
+  "allOf": [
+    {"if": {"properties": {"Requires_Human_Approval": {"const": "YES"}}},
+     "then": {"properties": {"HITL_Status": {"enum": ["PENDING", "APPROVED", "DENIED"]},
+                             "Approval_Reason": {"not": {"const": "None"}}}}},
+    {"if": {"properties": {"Requires_Human_Approval": {"const": "NO"}}},
+     "then": {"properties": {"Next_Agent": {"not": {"const": "HITL_GATE"}},
+                             "HITL_Status": {"enum": ["NOT_REQUIRED", "APPROVED", "DENIED"]},
+                             "Approval_Reason": {"const": "None"}}}},
+    {"if": {"properties": {"Current_Owner": {"const": "Tier 1 SOC Analyst"}, "Severity": {"const": "Critical"}}},
+     "then": {"properties": {"Requires_Human_Approval": {"const": "YES"}}}}
+  ]
+}

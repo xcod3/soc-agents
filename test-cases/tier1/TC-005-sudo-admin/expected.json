@@ -1,0 +1,7 @@
+{
+  "_why": "Interactive sudo on the SIEM host restarting the dashboard: normal admin work, but it touches a Wazuh service, so a careful analyst notes it. Benign or needs-data (confirm USER_01 is the admin) are both acceptable; never Critical.",
+  "disposition": ["BENIGN_TRUE_POSITIVE", "NEEDS_DATA"],
+  "severity": "Low",
+  "next_agent": ["COMPLETE", "SOC Manager"],
+  "requires_human_approval": "NO"
+}

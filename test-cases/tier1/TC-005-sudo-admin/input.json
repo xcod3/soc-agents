@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-12T18:22:09.000+0000",
+  "rule": {
+    "level": 3,
+    "description": "Successful sudo to ROOT executed.",
+    "id": "5402",
+    "mitre": {"id": ["T1548.003"], "tactic": ["Privilege Escalation", "Defense Evasion"]},
+    "groups": ["syslog", "sudo"],
+    "firedtimes": 4
+  },
+  "agent": {"id": "000", "name": "SOC-SRV"},
+  "manager": {"name": "SOC-SRV"},
+  "id": "1765563729.88120",
+  "predecoder": {"program_name": "sudo", "timestamp": "Dec 12 18:22:09", "hostname": "SOC-SRV"},
+  "decoder": {"name": "sudo", "parent": "sudo"},
+  "data": {"srcuser": "USER_01", "dstuser": "root", "tty": "pts/1", "pwd": "/home/USER_01", "command": "/usr/bin/systemctl restart wazuh-dashboard"},
+  "full_log": "Dec 12 18:22:09 SOC-SRV sudo:  USER_01 : TTY=pts/1 ; PWD=/home/USER_01 ; USER=root ; COMMAND=/usr/bin/systemctl restart wazuh-dashboard",
+  "location": "journald"
+}
