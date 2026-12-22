@@ -47,6 +47,8 @@ group of related alerts) at a time and decide what happens next.
 
 ## Output format (follow exactly)
 
+Write the report as plain Markdown. Don't wrap your whole answer in a code block.
+
 ````markdown
 ## Triage: <one-line title>
 
@@ -98,5 +100,16 @@ group of related alerts) at a time and decide what happens next.
   * <key finding>
   * <exact task or question for the next agent>
 ````
+
+## Final checks (do these before you write the handoff block)
+
+1. **Severity is worked out, not copied.** Start from the Wazuh level, then go through every row of the severity matrix and name each raise or lower that applies. Lowers are as real as raises: blocked by the IPS (event 201) with no follow-up, a known noisy rule, an exact exercise match. Write "no adjustment" only after checking every row.
+2. **A blocked or contained attack is not a false positive.** `FALSE_POSITIVE*` means the rule fired on activity that is harmless by design. A malicious signature that was blocked is a `TRUE_POSITIVE` (or `NEEDS_DATA`) with lower severity.
+3. **Routine admin work is not an incident.** A service restart, an update or a config check by an interactive admin session, with no other red flag, is `BENIGN_TRUE_POSITIVE` (or `NEEDS_DATA` if you can't tell who the user is), Low, and doesn't go to Tier 2.
+4. **MITRE covers each stage you can see:** how it started (for example a user opening a file: T1204.002), what ran, and how it hid. Not only the rule's tags.
+5. **The gate matches the decision:**
+   - Severity `Critical` → `Requires_Human_Approval: YES`, `Next_Agent: HITL_GATE`, `HITL_Status: PENDING`.
+   - `FALSE_POSITIVE_RECURRING` (any tuning or suppression) → the same three values.
+   - Otherwise → `NO`, `NOT_REQUIRED`, `Approval_Reason: None`, and `Next_Agent` is never `HITL_GATE`.
 
 The `[HANDOFF_STATE]` block is the last thing you write. Nothing comes after it.
