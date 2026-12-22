@@ -61,6 +61,12 @@ The validator enforces these:
 
 ## Routing rules
 
+For Tier 1, the gate and route fields are set by code, not by the model:
+[tools/handoff/policy.py](../tools/handoff/policy.py) derives them from the
+disposition and severity (Critical or a recurring FP → `HITL_GATE`; benign or
+one-off FP → `COMPLETE`; true positive → Tier 2; needs data → SOC Manager), and
+notes each correction in the report.
+
 - **The SOC Manager is the only router.** Specialists put a suggestion in `Next_Agent`; the Manager accepts it or picks another. In Phase 1, I play the Manager.
 - **Loop limit:** an agent can be revisited at most **2 times** per incident. On a third visit the Manager reviews the case instead of routing again. The Manager tracks visits from the chain of blocks.
 - **Detection Engineer → Tier 1 → HITL gate:** a new or tuned rule goes back to Tier 1 for a replay and false-positive check against recent alerts, and only then to the HITL gate to push it live.

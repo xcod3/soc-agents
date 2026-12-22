@@ -29,7 +29,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "sanitizer"))
+sys.path.insert(0, str(ROOT / "tools" / "handoff"))
 import sanitize  # noqa: E402
+import policy  # noqa: E402
 
 SHARED = [
     "sops/severity-matrix.md", "sops/hitl-gates.md", "sops/lab-exercises.md",
@@ -106,6 +108,8 @@ def main() -> int:
     ap.add_argument("--num-ctx", type=int, default=int(os.environ.get("SOC_LLM_NUM_CTX", "16384")),
                     help="context window for Ollama (default 16384)")
     ap.add_argument("--think", action="store_true", help="let a reasoning model think first (slower)")
+    ap.add_argument("--no-policy", action="store_true",
+                    help="keep the model's own gate and routing (default: tools/handoff/policy.py sets them)")
     ap.add_argument("-o", "--output", help="write the agent's answer here")
     a = ap.parse_args()
 
@@ -123,6 +127,10 @@ def main() -> int:
         if not a.model:
             ap.error("--backend ollama needs --model (or $SOC_LLM_MODEL)")
         out = run_ollama(system, user, a.model, a.host, a.num_ctx, a.think)
+        if not a.no_policy:
+            out, changes = policy.apply(out)
+            for c in changes:
+                print(f"policy: {c}", file=sys.stderr)
     if a.output:
         Path(a.output).write_text(out)
     else:

@@ -9,10 +9,21 @@ disposition, severity, next agent, gate and MITRE all match `expected.json`.
 | --- | --- | --- | --- | --- | --- |
 | Original prompt | fail: no P1 gate | fail: High, not lowered for "blocked" | PASS | fail: missed T1204.002 | PASS |
 | Original prompt, thinking on | PASS | fail: called it a recurring FP | PASS | fail: missed T1204.002 | fail: TP, Medium, Tier 2 |
-| **Final checks added (current)** | **PASS** | fail: High, not lowered | **PASS** | fail: missed T1204.002 | fail: right verdict (benign, Low) but sent to Tier 2 |
+| Final checks added | **PASS** | fail: High, not lowered | **PASS** | fail: missed T1204.002 | fail: right verdict (benign, Low) but sent to Tier 2 |
 | Final checks, thinking on | PASS | fail: called it a recurring FP | PASS | fail: missed T1204.002 | fail: Medium |
+| **Final checks + routing policy (current)** | **PASS** | fail: High, not lowered | **PASS** | fail: missed T1204.002 | **PASS** (policy fixed the route) |
 
 Claude's reference runs (TC-001, TC-003) pass.
+
+### Routing policy
+
+Since the model was weak at keeping the gate and route consistent with its own
+verdict, code now does that part: `tools/handoff/policy.py` (applied by
+`run-agent.py`; `--no-policy` turns it off) sets `Next_Agent`,
+`Requires_Human_Approval`, `HITL_Status` and `Approval_Reason` from the
+disposition and severity, and lists every change under "Policy corrections".
+Replayed on the earlier runs, it lifts the original prompt from 2 to 3 of 5 too.
+What's left (severity lowers, ATT&CK stages) is judgment, and stays with the model.
 
 ### Notes
 
