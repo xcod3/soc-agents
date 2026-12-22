@@ -58,6 +58,8 @@ BUILTIN_USERS = {
     "public", "default", "all users", "default user", "defaultuser0",
 }
 BUILTIN_USER_RE = re.compile(r"^(dwm|umfd)-\d+$", re.I)
+# Values that are already placeholders (from an earlier sanitizing pass)
+PLACEHOLDER_RE = re.compile(r"^(USER|HOST|EMAIL|REDACTED|IP_[A-Z0-9-]+|MAC_[0-9A-F]*|HASH_[A-Z0-9]+)_\d+$")
 BUILTIN_DOMAINS = {
     "nt authority", "builtin", "window manager", "font driver host", "workgroup",
     "nt service", "nt virtual machine", "iis apppool", "-", "",
@@ -275,6 +277,8 @@ class Sanitizer:
                 return  # a real e-mail address: EMAIL_RE handles it
             v = local
         lv = v.lower()
+        if PLACEHOLDER_RE.match(v):
+            return
         if not v or lv in BUILTIN_USERS or lv in self.a.keep or BUILTIN_USER_RE.match(v) or v.isdigit():
             return
         if v.endswith("$"):
@@ -290,7 +294,7 @@ class Sanitizer:
         v = value.strip().strip("\"'").strip("\\")
         if "/" in v:  # SPN such as cifs/WS01
             v = v.split("/")[-1]
-        if not v or v.lower() in NOT_HOSTS or _is_ip(v) or v.lower() in self.a.keep:
+        if not v or v.lower() in NOT_HOSTS or _is_ip(v) or v.lower() in self.a.keep or PLACEHOLDER_RE.match(v):
             return
         if " " not in v and "." in v:
             first, rest = v.split(".", 1)

@@ -1,0 +1,23 @@
+[Unit]
+Description=soc-agents: Tier 1 auto-triage of DFIR-IRIS alerts on the local LLM
+After=network-online.target docker.service ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=socagents
+Group=socagents
+WorkingDirectory=/opt/soc-agents
+EnvironmentFile=/etc/soc-agents/iris-triage.env
+ExecStart=/usr/bin/python3 /opt/soc-agents/orchestrator/iris_triage.py
+Restart=on-failure
+RestartSec=30
+# Hardening: read-only system, writes only to its state and mapping
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/soc-agents /etc/soc-agents
+
+[Install]
+WantedBy=multi-user.target

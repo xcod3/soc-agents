@@ -56,16 +56,24 @@ def leak_check(paths) -> bool:
     return rc == 0
 
 
-def build_user(inp: Path, incident: str, contexts) -> str:
-    text = inp.read_text()
-    lang = "json" if inp.suffix in (".json", ".jsonl") else "text"
+def build_user_text(text: str, lang: str, incident: str, contexts=()) -> str:
+    """contexts: (name, text) pairs."""
     msg = [f"Triage the alert below.\n\nIncident_ID: {incident}\n"]
-    for c in contexts:
-        msg.append(f"\n<context path=\"{c}\">\n{Path(c).read_text()}\n</context>\n")
+    for name, ctext in contexts:
+        msg.append(f"\n<context path=\"{name}\">\n{ctext}\n</context>\n")
     msg.append(f"\nAlert (sanitized):\n```{lang}\n{text.strip()}\n```\n")
     msg.append("\nFollow the output format and do the final checks (severity adjustments, "
                "gate) before the [HANDOFF_STATE] block.\n")
     return "".join(msg)
+
+
+def build_user(inp: Path, incident: str, contexts) -> str:
+    lang = "json" if inp.suffix in (".json", ".jsonl") else "text"
+    return build_user_text(inp.read_text(), lang, incident, [(c, Path(c).read_text()) for c in contexts])
+
+
+class ContextFull(RuntimeError):
+    pass
 
 
 def run_ollama(system: str, user: str, model: str, host: str, num_ctx: int, think: bool) -> str:
@@ -87,7 +95,7 @@ def run_ollama(system: str, user: str, model: str, host: str, num_ctx: int, thin
     print(f"ollama: {model}, num_ctx {num_ctx}, prompt {pin} tok, output {pout} tok, "
           f"{tps:.0f} tok/s, {secs:.0f}s total, done_reason {resp.get('done_reason')}", file=sys.stderr)
     if pin + pout >= num_ctx - 8:
-        raise SystemExit(f"context window full ({pin}+{pout} of {num_ctx}): the prompt or answer "
+        raise ContextFull(f"context window full ({pin}+{pout} of {num_ctx}): the prompt or answer "
                          "was cut. Raise --num-ctx.")
     content = resp["message"].get("content", "")
     # Some models put their reasoning inline; drop it so the report ends with the handoff block
@@ -126,7 +134,10 @@ def main() -> int:
     else:
         if not a.model:
             ap.error("--backend ollama needs --model (or $SOC_LLM_MODEL)")
-        out = run_ollama(system, user, a.model, a.host, a.num_ctx, a.think)
+        try:
+            out = run_ollama(system, user, a.model, a.host, a.num_ctx, a.think)
+        except ContextFull as e:
+            sys.exit(str(e))
         if not a.no_policy:
             out, changes = policy.apply(out)
             for c in changes:

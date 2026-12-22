@@ -26,7 +26,7 @@ the SOC server's GPU later (Tier 1 is the first candidate).
 | [`tools/sanitizer/`](tools/sanitizer/) | Turns real logs into placeholders, keeps a local reversible mapping, and checks for leaks |
 | [`tools/handoff/validate.py`](tools/handoff/validate.py) | Parses and checks a handoff block, and compares it with a test case |
 | [`tools/run-agent.py`](tools/run-agent.py) | Builds an agent's full prompt; runs it on a local Ollama model |
-| [`orchestrator/`](orchestrator/) | Phase 2, empty for now |
+| [`orchestrator/`](orchestrator/) | IRIS auto-triage service (Tier 1 on the local model, notify-only); Phase 2 routing later |
 
 ## Agents
 

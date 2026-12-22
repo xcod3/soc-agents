@@ -46,8 +46,15 @@ def tier1_route(disposition: str, severity: str) -> Tuple[str, str, str, str]:
     return "SOC Manager", "NO", "NOT_REQUIRED", "None"
 
 
+def unwrap(text: str) -> str:
+    """Remove a code fence the model put around its whole answer."""
+    m = re.match(r"^\s*(`{3,})[\w-]*\s*\n(.*)\n\s*\1\s*$", text, re.S)
+    return m.group(2) + "\n" if m else text
+
+
 def apply(text: str) -> Tuple[str, List[str]]:
     """Return the corrected report and the list of corrections."""
+    text = unwrap(text)
     data, errors = parse(text)
     if not data or errors or data.get("Current_Owner") != "Tier 1 SOC Analyst":
         return text, []
