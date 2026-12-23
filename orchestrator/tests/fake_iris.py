@@ -21,6 +21,7 @@ for i, line in enumerate(l for l in FIX.read_text().splitlines() if l.strip()):
                    "alert_source_event_time": w["timestamp"], "alert_status_id": 2,
                    "alert_source_content": w}
 COMMENTS = {aid: [] for aid in ALERTS}
+HOOKS = []
 
 
 class H(BaseHTTPRequestHandler):
@@ -45,6 +46,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(COMMENTS.get(int(parts[1]), []))
         if u.path == "/_comments":  # test helper
             return self._send(COMMENTS)
+        if u.path == "/_hooks":  # test helper: what the Shuffle webhook received
+            return self._send(HOOKS)
         self._send(None, "error", 404)
 
     def do_POST(self):
@@ -53,6 +56,9 @@ class H(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(n) or b"{}")
         if len(parts) == 4 and parts[2:] == ["comments", "add"] and int(parts[1]) in ALERTS:
             COMMENTS[int(parts[1])].append({"comment_text": body["comment_text"]})
+            return self._send({"ok": True})
+        if parts == ["_hook"]:  # stands in for the Shuffle webhook
+            HOOKS.append(body)
             return self._send({"ok": True})
         if len(parts) == 2 and parts[0] == "_add":  # test helper: a new alert arrives
             src = ALERTS[int(parts[1])]

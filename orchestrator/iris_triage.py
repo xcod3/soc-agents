@@ -28,6 +28,13 @@ Configuration comes from the environment (see orchestrator/iris-triage.env.examp
   STATE_FILE        where the last triaged alert ID is kept
   POLL_SECONDS      60
   MAX_PER_POLL      10      at most this many alerts per poll (the rest wait)
+  SHUFFLE_WEBHOOK_URL       optional: Shuffle webhook that forwards notices to Telegram
+  NOTIFY_ON         approval  "approval": only alerts that need your decision;
+                              "high": those plus every High or Critical
+  IRIS_PUBLIC_URL   https://iris.lab   for the link in the notice
+
+Notices leave the lab (Telegram), so they only carry sanitized values
+(DC01, IP_TRUSTED_07, USER_04) plus the IRIS link; the details are in IRIS.
 
   iris_triage.py                 run forever (the systemd service)
   iris_triage.py --once          one poll, then exit
@@ -133,8 +140,8 @@ def restore(text: str, mapping: "sanitize.Mapping") -> str:
     return rx.sub(lambda m: lookup.get(m.group(0).lower(), m.group(0)), text)
 
 
-def triage(alert: Dict[str, Any], cfg: argparse.Namespace) -> str:
-    """Return the IRIS comment for one alert."""
+def triage(alert: Dict[str, Any], cfg: argparse.Namespace):
+    """Return (IRIS comment with real values, sanitized notice or None)."""
     alert_id = alert["alert_id"]
     wazuh = alert.get("alert_source_content")
     if isinstance(wazuh, str):
@@ -172,19 +179,63 @@ def triage(alert: Dict[str, Any], cfg: argparse.Namespace) -> str:
              "before acting._\n\n---\n\n")
     log(f"alert {alert_id}: {rep.get('disposition')}, {data.get('Severity')}, "
         f"next {data.get('Next_Agent')}, policy changes {len(changes)}, valid {not errors}")
-    return restore(head + report, mapping)
+    return restore(head + report, mapping), notice(alert_id, clean, data, rep, cfg)
+
+
+def notice(alert_id: int, clean: Dict[str, Any], d: Dict[str, Any], rep: Dict[str, Any],
+           cfg: argparse.Namespace) -> Optional[Dict[str, Any]]:
+    """The Telegram notice, built only from sanitized values. None if not needed."""
+    needs = d.get("Requires_Human_Approval") == "YES"
+    high = d.get("Severity") in ("High", "Critical")
+    if not (needs or (cfg.notify_on == "high" and high)):
+        return None
+    rule = clean.get("rule", {})
+    host = clean.get("agent", {}).get("name", "?")
+    lines = [("⚠️ SOC approval needed" if needs else "🔶 SOC alert") + f": IRIS alert #{alert_id}",
+             f"Rule {rule.get('id')} (level {rule.get('level')}) on {host}: {rule.get('description', '')}",
+             f"Tier 1: {rep.get('disposition') or '?'}, {d.get('Severity')} "
+             f"(confidence {d.get('Confidence')})"]
+    if needs:
+        lines.append(f"Decision: {d.get('Approval_Reason')}")
+    lines += [f"• {b}" for b in d.get("Actionable_Summary", [])[:3]]
+    lines.append(f"{cfg.iris_public.rstrip('/')}/alerts?alert_ids={alert_id}")
+    text = "\n".join(lines)[:3500]
+    return {"alert_id": alert_id, "needs_approval": needs, "severity": d.get("Severity"),
+            "disposition": rep.get("disposition"), "next_agent": d.get("Next_Agent"),
+            "approval_reason": d.get("Approval_Reason"), "rule_id": rule.get("id"), "host": host,
+            "text": text,
+            # the same text, escaped for pasting inside a JSON string in Shuffle's HTTP body
+            "text_json": json.dumps(text, ensure_ascii=False)[1:-1]}
+
+
+def send_notice(n: Dict[str, Any], cfg: argparse.Namespace) -> None:
+    req = urllib.request.Request(cfg.webhook, data=json.dumps(n).encode(), method="POST",
+                                 headers={"Content-Type": "application/json"})
+    ctx = ssl.create_default_context()
+    if cfg.webhook.startswith("https://127.0.0.1") or cfg.webhook.startswith("https://localhost"):
+        ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE
+    with urllib.request.urlopen(req, context=ctx, timeout=15) as r:
+        r.read()
 
 
 def handle(iris: Iris, alert_id: int, cfg: argparse.Namespace) -> None:
     if not cfg.dry_run and any(MARKER in (c.get("comment_text") or "") for c in iris.comments(alert_id)):
         log(f"alert {alert_id}: already triaged, skipped")
         return
-    comment = triage(iris.alert(alert_id), cfg)
+    comment, n = triage(iris.alert(alert_id), cfg)
     if cfg.dry_run:
         print(comment)
-    else:
-        iris.add_comment(alert_id, comment)
-        log(f"alert {alert_id}: comment posted")
+        if n:
+            print("\n--- notice that would go to Shuffle ---\n" + n["text"])
+        return
+    iris.add_comment(alert_id, comment)
+    log(f"alert {alert_id}: comment posted")
+    if n and cfg.webhook:
+        try:
+            send_notice(n, cfg)
+            log(f"alert {alert_id}: notice sent to Shuffle")
+        except Exception as e:  # noqa: BLE001
+            log(f"alert {alert_id}: notice failed: {e}")
 
 
 def poll(iris: Iris, state: State, cfg: argparse.Namespace) -> None:
@@ -235,6 +286,9 @@ def main() -> int:
     a.num_ctx = int(env("SOC_LLM_NUM_CTX", "16384"))
     a.home = env("SOC_AGENTS_HOME", "/etc/soc-agents")
     a.max_per_poll = int(env("MAX_PER_POLL", "10"))
+    a.webhook = env("SHUFFLE_WEBHOOK_URL", "")
+    a.notify_on = env("NOTIFY_ON", "approval").lower()
+    a.iris_public = env("IRIS_PUBLIC_URL", "https://iris.lab")
     poll_s = int(env("POLL_SECONDS", "60"))
     state = State(Path(env("STATE_FILE", "/var/lib/soc-agents/iris-triage.json")))
     if not a.key:
@@ -247,7 +301,8 @@ def main() -> int:
         for i in a.alert:
             handle(iris, i, a)
         return 0
-    log(f"watching {a.iris} every {poll_s}s with {a.model} (num_ctx {a.num_ctx}), last alert {state.last_id}")
+    log(f"watching {a.iris} every {poll_s}s with {a.model} (num_ctx {a.num_ctx}), last alert {state.last_id}, "
+        f"notices: {'to Shuffle on ' + a.notify_on if a.webhook else 'off'}")
     while True:
         try:
             poll(iris, state, a)
