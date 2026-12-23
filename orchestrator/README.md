@@ -48,7 +48,7 @@ flowchart LR
    sudo nano /etc/soc-agents/iris-triage.env        # paste the API key
    # the asset list: copy ~/.soc-agents/assets.json from the Mac to /etc/soc-agents/assets.json
    sudo chown -R socagents:socagents /etc/soc-agents /var/lib/soc-agents
-   sudo chmod 700 /etc/soc-agents && sudo chmod 600 /etc/soc-agents/*
+   sudo chmod 700 /etc/soc-agents && sudo sh -c 'chmod 600 /etc/soc-agents/*'
    ```
 
 4. **Try it before turning it on.** This triages one existing alert and prints the comment without posting it:
