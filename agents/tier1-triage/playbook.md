@@ -60,6 +60,8 @@ The steps every triage follows, then notes for the alert types this lab sees mos
 
 ## Writing good pivot queries
 
+- Only about the hosts, users, IPs and sessions in **this** alert. The queries in the telemetry notes are templates, not examples to copy.
+
 - One query per question, with the question as a comment.
 - Use the placeholders exactly as they appear. The human restores real values locally before running them.
 - Always include: earlier and later activity from the same source; the same user on other hosts; what the logon session did (`targetLogonId`) when there was a successful logon.

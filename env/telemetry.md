@@ -59,14 +59,19 @@ Every alert at level 7+ becomes an **IRIS alert**; its number is the
 
 ## Pivot queries (Wazuh dashboard, DQL)
 
-Agents write queries with placeholders; Raul runs `sanitize.py restore` on the
-report to get runnable queries with real values.
+Query **templates**. Replace each `<...>` with a value from the alert you're
+triaging, and only write queries about hosts, users and IPs that appear in that
+alert. Never copy a template as it is.
+
+Agents write the values as they appear in the alert (placeholders included);
+Raul runs `sanitize.py restore` on the report to get runnable queries.
 
 ```text
-rule.id:100300 and data.win.eventdata.ipAddress:"IP_TRUSTED_07"
-data.win.system.eventID:4624 and data.win.eventdata.targetUserName:"USER_01"
-data.win.system.eventID:4625 and data.win.eventdata.ipAddress:"IP_TRUSTED_07"
-data.win.eventdata.targetLogonId:"0xc5c92a"
-agent.name:"WS01" and rule.groups:"sysmon" and data.win.system.eventID:1
-rule.groups:"unifi" and data.src:"IP_TRUSTED_07"
+rule.id:<rule id> and data.win.eventdata.ipAddress:"<source IP>"
+data.win.system.eventID:4624 and data.win.eventdata.targetUserName:"<user>"
+data.win.system.eventID:4625 and data.win.eventdata.ipAddress:"<source IP>"
+data.win.eventdata.targetLogonId:"<logon ID>"
+agent.name:"<host>" and rule.groups:"sysmon" and data.win.system.eventID:1
+rule.groups:"unifi" and data.src:"<source IP>"
+agent.name:"<host>" and rule.groups:"syslog" and rule.id:<rule id>
 ```
