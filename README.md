@@ -8,11 +8,13 @@ No raw log, real IP, hostname or username is ever committed.
 
 ## Phases
 
-- **Phase 1 (now):** manual dispatch. I give an agent a sanitized alert, read its report, and pass its `[HANDOFF_STATE]` block to the next agent myself.
+- **Phase 1 (now):** Tier 1 runs by itself: a service on the SOC server triages every new IRIS alert on the local model and comments on it, notify-only ([orchestrator/](orchestrator/)). From there I dispatch by hand: I read the report and pass its `[HANDOFF_STATE]` block to the next agent.
 - **Phase 2:** the SOC Manager routes between agents automatically and stops at human-approval gates (Shuffle → Telegram).
 
-Prompts are plain Markdown and model-agnostic: Claude now, a local model on
-the SOC server's GPU later (Tier 1 is the first candidate).
+Prompts are plain Markdown and model-agnostic. Tier 1 runs on a local model
+(Ollama, `qwen3:8b`, on the SOC server's GPU), which passes 3 of the 5 test cases
+([RESULTS.md](test-cases/tier1/RESULTS.md)). Claude is the reference, and stays
+the better choice for harder analysis, on sanitized data only.
 
 ## Layout
 
@@ -32,7 +34,7 @@ the SOC server's GPU later (Tier 1 is the first candidate).
 
 | Agent | Folder | Status |
 | --- | --- | --- |
-| Tier 1 SOC Analyst (triage) | `tier1-triage` | Written, being tested |
+| Tier 1 SOC Analyst (triage) | `tier1-triage` | Running on the SOC server; tuning on real alerts is next |
 | Tier 2 SOC Analyst (incident response) | `tier2-incident-responder` | Stub |
 | Tier 3 SOC Analyst (threat hunting, on request) | `tier3-threat-hunter` | Stub |
 | CTI Analyst | `cti-analyst` | Stub |
@@ -42,9 +44,10 @@ the SOC server's GPU later (Tier 1 is the first candidate).
 
 ## Privacy
 
-Real logs never reach an LLM. Everything goes through the sanitizer first, and
-the mapping that reverses it stays in `~/.soc-agents/` on my Mac, outside the
-repo. A pre-commit hook blocks private IPs, MACs, e-mails and any known real
+No model sees a real log, not even the local one: everything goes through the
+sanitizer first. The mapping that reverses it stays outside the repo, in
+`~/.soc-agents/` on my Mac and `/etc/soc-agents/` on the SOC server (each has its
+own). Telegram notices carry placeholders only. A pre-commit hook blocks private IPs, MACs, e-mails and any known real
 value. See [tools/sanitizer/README.md](tools/sanitizer/README.md).
 
 ## Setup on a new clone

@@ -6,7 +6,8 @@ sanitizer produces**, so the documents and the alerts line up: an alert from
 unknown client on the Trusted VLAN.
 
 The real values (subnets, IPs, hostnames, the AD domain) live only in
-`~/.soc-agents/assets.json` on my Mac. The source of truth for how the lab is
+`~/.soc-agents/assets.json` on my Mac, with a copy in `/etc/soc-agents/` on the
+SOC server. The source of truth for how the lab is
 built is the home-soc-lab repo.
 
 | File | What's in it |

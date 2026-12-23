@@ -30,7 +30,7 @@ flowchart LR
    - *Users* → add `soc-agents` (a service account, random password), put it in that group, and under *Customers* give it the default customer (the one Wazuh alerts use).
    - Open the user and copy its **API key**.
 
-2. **Copy the repo to the server** (from the Mac; there's no Git remote yet):
+2. **Copy the repo to the server** (from the Mac):
    ```bash
    rsync -a --delete --exclude .git --exclude reports ~/GitHub/soc-agents/ <you>@<server>:/tmp/soc-agents/
    ```
