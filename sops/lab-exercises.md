@@ -1,7 +1,7 @@
 # Lab exercises (declared attack windows)
 
 I attack my own lab from KALI and from my Macs. Agents must not guess that an
-alert is "probably Raul testing": an unknown attacker would look the same. An
+alert is "probably Xc0d3 testing": an unknown attacker would look the same. An
 alert counts as an exercise **only** when it matches a declared window.
 
 ## Declaring an exercise

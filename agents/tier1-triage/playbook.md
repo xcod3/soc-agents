@@ -45,7 +45,7 @@ The steps every triage follows, then notes for the alert types this lab sees mos
 
 ### Linux auth and sudo on SOC-SRV (5402, 5501, 5715, 5710, 5712)
 
-- SOC-SRV is Tier 0 (it runs the SIEM). Raul administers it, so `sudo` by a known admin user during normal work is benign.
+- SOC-SRV is Tier 0 (it runs the SIEM). Xc0d3 administers it, so `sudo` by a known admin user during normal work is benign.
 - **Red flags:** sudo by an unexpected user, SSH logons from the IoT VLAN or from the Internet (WAN is blocked, so that would be a serious finding), many failed SSH logons (5710/5712, T1110), sudo commands that touch `/var/ossec`, `/etc/sudoers`, `authorized_keys`, or that stop Wazuh services (T1562.001, Impair Defenses).
 - One `sudo` with an ordinary admin command: `BENIGN_TRUE_POSITIVE`, Low, COMPLETE.
 

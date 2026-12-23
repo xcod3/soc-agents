@@ -10,6 +10,9 @@ mapping*.json
 assets.local.json
 *.local.json
 .soc-agents/
+# Real incidents: this repo is public, so they stay in DFIR-IRIS and ~/.soc-agents/
+incidents/
+private/
 # Secrets
 .env
 *.env

@@ -15,15 +15,15 @@ is a finding in itself**: say so in the report.
 | Alias | Zone | Role | OS | Tier | Telemetry in Wazuh |
 | --- | --- | --- | --- | --- | --- |
 | GW | All (gateway) | UniFi Cloud Gateway Fiber: router, zone firewall, IDS/IPS, DNS for `.lab`, Wi-Fi controller | UniFi OS | 0 | CEF syslog: IDS/IPS, firewall, Wi-Fi client events |
-| SOC-SRV | Lab | Ubuntu Server 24.04. Hypervisor (KVM/libvirt, Cockpit), Wazuh manager + indexer + dashboard (native), DFIR-IRIS and Shuffle (Docker), Caddy. Has the GPU for a local LLM later. | Ubuntu 24.04 | 0 | Wazuh agent 000 (the manager itself): syslog, auth, sudo |
+| SOC-SRV | Lab | Ubuntu Server 24.04. Hypervisor (KVM/libvirt, Cockpit), Wazuh manager + indexer + dashboard (native), DFIR-IRIS and Shuffle (Docker), Caddy. Runs the local LLM (Ollama, RTX 3070 8GB) and the Tier 1 triage service. | Ubuntu 24.04 | 0 | Wazuh agent 000 (the manager itself): syslog, auth, sudo |
 | DC01 | Lab | Domain controller and DNS for `corp.example` | Windows Server 2025 (evaluation) | 0 | Wazuh agent; Security log, Sysmon, PowerShell |
 | WS01 | Lab | Domain-joined workstation | Windows 11 Enterprise | 1 | Wazuh agent; Security log, Sysmon, PowerShell |
 | WS02 | Lab | Domain-joined workstation | Windows 11 Enterprise | 1 | Wazuh agent; Security log, Sysmon, PowerShell |
 | MS3-UB | Lab | Metasploitable3, intentionally vulnerable | Ubuntu 14.04 | 2 | None (network only) |
 | MS3-WIN | Lab | Metasploitable3, intentionally vulnerable | Windows Server 2008 R2 | 2 | None (network only) |
 | KALI | Trusted | Attacker VM (VMware on the Mac mini). Authorized **only** inside a declared exercise window | Kali Linux | 2 | None (network only) |
-| MACMINI | Trusted | Raul's desk workstation; hosts KALI | macOS | 1 | None |
-| MBA | Trusted | Raul's laptop | macOS | 1 | None |
+| MACMINI | Trusted | Xc0d3's desk workstation; hosts KALI | macOS | 1 | None |
+| MBA | Trusted | Xc0d3's laptop | macOS | 1 | None |
 
 ## Accounts
 

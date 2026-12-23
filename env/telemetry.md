@@ -6,13 +6,13 @@
 | --- | --- | --- |
 | GW IDS/IPS, firewall, Wi-Fi | CEF syslog on UDP 514, custom decoder | Working |
 | Windows Security log (DC01, WS01, WS02) | Wazuh agent, eventchannel | Working. Advanced audit policy (12 subcategories) and command line in 4688, by GPO |
-| Sysmon (DC01, WS01, WS02) | Wazuh agent reads `Microsoft-Windows-Sysmon/Operational` | Installed by GPO (SwiftOnSecurity config). **Arrival in Wazuh not yet confirmed** |
-| PowerShell (module + script block logging) | Wazuh agent reads `Microsoft-Windows-PowerShell/Operational` | Enabled by GPO. **Arrival in Wazuh not yet confirmed** |
+| Sysmon (DC01, WS01, WS02) | Wazuh agent reads `Microsoft-Windows-Sysmon/Operational` | Working. Installed by GPO (SwiftOnSecurity config) |
+| PowerShell (module + script block logging) | Wazuh agent reads `Microsoft-Windows-PowerShell/Operational` | Working. Enabled by GPO |
 | SOC-SRV syslog, auth, sudo | Wazuh manager's own agent | Working |
 | MS3-UB, MS3-WIN, the Macs, KALI | None | Network only |
 
-Until Sysmon and PowerShell events are confirmed in Wazuh, an agent **must not**
-treat "no Sysmon event" as evidence that something didn't happen.
+The Sysmon config filters events and some hosts have no agent, so an agent
+**must not** treat "no Sysmon event" as evidence that something didn't happen.
 
 ## Custom rules
 
@@ -36,7 +36,7 @@ treat "no Sysmon event" as evidence that something didn't happen.
 | 67027 | Process creation (4688) with full command line | |
 | 92000-series | Sysmon events | |
 | 533 | Listening ports changed on a host | Often benign after updates or new services |
-| 5402 | sudo to root on SOC-SRV | Raul's own admin work is the normal cause |
+| 5402 | sudo to root on SOC-SRV | Xc0d3's own admin work is the normal cause |
 | 92058 | Application Compatibility Database launched | **Known noise**, tuning is on the roadmap |
 
 ## Known MITRE mis-tags in built-in rules
@@ -64,7 +64,7 @@ triaging, and only write queries about hosts, users and IPs that appear in that
 alert. Never copy a template as it is.
 
 Agents write the values as they appear in the alert (placeholders included);
-Raul runs `sanitize.py restore` on the report to get runnable queries.
+Xc0d3 runs `sanitize.py restore` on the report to get runnable queries.
 
 ```text
 rule.id:<rule id> and data.win.eventdata.ipAddress:"<source IP>"

@@ -1,7 +1,7 @@
 # Handoff protocol
 
 Every agent ends its output with one `[HANDOFF_STATE]` block. In Phase 1, I
-(Raul) read it and pass the work on by hand. In Phase 2 the orchestrator parses
+(Xc0d3) read it and pass the work on by hand. In Phase 2 the orchestrator parses
 it and routes automatically. The machine-readable form is
 [handoff.schema.json](handoff.schema.json); `tools/handoff/validate.py` parses
 the text block into that JSON and checks it.

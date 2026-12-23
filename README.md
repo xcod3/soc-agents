@@ -3,8 +3,15 @@
 A 7-agent AI Security Operations Center for my home SOC lab
 ([home-soc-lab](https://github.com/xcod3/home-soc-lab)).
 
-Private repo: it holds sanitized test cases built from real lab alerts.
-No raw log, real IP, hostname or username is ever committed.
+The goal is to automate the whole SOC process with AI, from detection through
+triage and incident response to lessons learned, with a human approving anything
+that matters. Then I'll point AI pentesting agents at the lab and measure how
+well the AI SOC defends it.
+
+**Today:** one of the seven agents, Tier 1 triage, is written and runs on its own
+on a local model. The other six are stubs.
+
+By Xc0d3.
 
 ## Phases
 
@@ -15,6 +22,20 @@ Prompts are plain Markdown and model-agnostic. Tier 1 runs on a local model
 (Ollama, `qwen3:8b`, on the SOC server's GPU), which passes 3 of the 5 test cases
 ([RESULTS.md](test-cases/tier1/RESULTS.md)). Claude is the reference, and stays
 the better choice for harder analysis, on sanitized data only.
+
+## Roadmap
+
+| SOC stage | Who does it | Status |
+| --- | --- | --- |
+| Detection | Wazuh, UniFi IDS/IPS and custom rules; later the Detection Engineer agent | Rules running; agent is a stub |
+| Triage | Tier 1 | Running, notify-only; passes 3 of 5 synthetic test cases |
+| Investigation and response | Tier 2, DFIR and CTI, behind human-approval gates | Stubs |
+| Threat hunting | Tier 3, on request | Stub |
+| Coordination, reports and lessons learned | SOC Manager | Stub |
+| AI vs. AI | AI pentesting agents such as [ARTEX](https://github.com/BaaRai/ARTEX), run from Kali against the lab in declared windows | Planned |
+
+For the AI vs. AI rounds I want to compare what was detected, how long triage
+took, whether the verdict was right, and what got through.
 
 ## Layout
 
@@ -47,8 +68,14 @@ the better choice for harder analysis, on sanitized data only.
 No model sees a real log, not even the local one: everything goes through the
 sanitizer first. The mapping that reverses it stays outside the repo, in
 `~/.soc-agents/` on my Mac and `/etc/soc-agents/` on the SOC server (each has its
-own). Telegram notices carry placeholders only. A pre-commit hook blocks private IPs, MACs, e-mails and any known real
-value. See [tools/sanitizer/README.md](tools/sanitizer/README.md).
+own). Telegram notices carry placeholders only. A pre-commit hook blocks private
+IPs, MACs, e-mails and any known real value. See
+[tools/sanitizer/README.md](tools/sanitizer/README.md).
+
+**Only my own exercises are published here.** Test cases are synthetic or come
+from attacks I run myself from Kali in a declared window. Nothing about a real
+incident goes in this repo, not even sanitized
+([test-cases/README.md](test-cases/README.md#adding-a-real-alert)).
 
 ## Setup on a new clone
 
@@ -72,3 +99,7 @@ python3 tools/sanitizer/sanitize.py restore test-cases/tier1/TC-010-name/output.
 ```
 
 Every commit is GPG-signed.
+
+## License
+
+[MIT](LICENSE)

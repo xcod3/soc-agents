@@ -25,11 +25,19 @@ python3 tools/handoff/validate.py test-cases/tier1/TC-001-spray-success/output.m
 
 ## Adding a real alert
 
+**This repo is public, so only alerts from a declared exercise go in it**
+([sops/lab-exercises.md](../sops/lab-exercises.md)): attacks I ran myself, from
+KALI. If an alert has no matching exercise window, it's a real incident until
+proven otherwise. It stays in DFIR-IRIS and `~/.soc-agents/`, and never comes
+here, not even sanitized: placeholders hide names, but the story of a real
+intrusion would still be readable.
+
 ```bash
 python3 tools/sanitizer/sanitize.py sanitize ~/.soc-agents/raw/<file>.json -o test-cases/tier1/TC-010-<name>/input.json
 python3 tools/sanitizer/sanitize.py check test-cases/tier1/TC-010-<name>/
 ```
 
-Read the sanitized file yourself before committing it. The pre-commit hook
+Read the sanitized file yourself before committing it, and decode any Base64
+(PowerShell `-enc`): the sanitizer doesn't look inside encoded text. The pre-commit hook
 blocks anything that still looks like a private IP, MAC, e-mail or a real value
 from your asset list.
