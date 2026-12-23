@@ -83,7 +83,7 @@ triage also sends one.
    `text_json` is the notice already escaped for a JSON string, so quotes and line breaks can't break the body. Save.
 4. **Test the workflow alone** from the server:
    ```bash
-   curl -s -X POST '<webhook URL>' -H 'Content-Type: application/json' -d '{"text_json":"Test from soc-agents\nsecond line"}'
+   curl -s -X POST '<webhook URL>' -H 'Content-Type: application/json' -d '{"text_json":"Test from soc-agents\\nsecond line"}'
    ```
    A two-line Telegram message should arrive.
 5. **Point the service at it:** in `/etc/soc-agents/iris-triage.env` set `SHUFFLE_WEBHOOK_URL=<webhook URL>`, then `sudo systemctl restart soc-agents-iris-triage`. The log's first line says `notices: to Shuffle on approval`.
